@@ -1,0 +1,14 @@
+# Secrets — never commit these
+.env
+credentials/token.json
+credentials/credentials.json
+
+# Personal data
+expense_tracker.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
