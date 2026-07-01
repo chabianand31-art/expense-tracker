@@ -32,7 +32,7 @@ MONTHLY_BUDGET: int = int(os.getenv("MONTHLY_BUDGET", "30000"))
 POLL_INTERVAL_SECONDS: int = int(os.getenv("POLL_INTERVAL_SECONDS", "90"))
 
 # Webhook
-WEBHOOK_PORT: int = int(os.getenv("WEBHOOK_PORT", "5001"))
+WEBHOOK_PORT: int = int(os.getenv("PORT") or os.getenv("WEBHOOK_PORT", "5001"))
 WEBHOOK_BASE_URL: str = os.getenv("WEBHOOK_BASE_URL", "")
 
 # Anthropic Claude API (optional — falls back to regex parsing if not set)

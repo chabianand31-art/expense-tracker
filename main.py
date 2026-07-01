@@ -20,6 +20,7 @@ First-run checklist:
        <WEBHOOK_BASE_URL>/webhook
 """
 import logging
+import os
 import signal
 import sys
 import threading
@@ -132,6 +133,23 @@ def _handle_signal(sig, frame):
 
 # ── Entry point ────────────────────────────────────────────────────────────────
 
+def _bootstrap_google_credentials() -> None:
+    """On cloud deployments, write Google credentials from environment variables."""
+    token_json = os.getenv("GOOGLE_TOKEN_JSON", "")
+    if token_json:
+        os.makedirs(os.path.dirname(config.GOOGLE_TOKEN_PATH), exist_ok=True)
+        with open(config.GOOGLE_TOKEN_PATH, "w") as f:
+            f.write(token_json)
+        logger.info("Google token written from GOOGLE_TOKEN_JSON env var.")
+
+    creds_json = os.getenv("GOOGLE_CREDENTIALS_JSON", "")
+    if creds_json:
+        os.makedirs(os.path.dirname(config.GOOGLE_CREDENTIALS_PATH), exist_ok=True)
+        with open(config.GOOGLE_CREDENTIALS_PATH, "w") as f:
+            f.write(creds_json)
+        logger.info("Google credentials written from GOOGLE_CREDENTIALS_JSON env var.")
+
+
 def main():
     signal.signal(signal.SIGINT, _handle_signal)
     signal.signal(signal.SIGTERM, _handle_signal)
@@ -139,6 +157,9 @@ def main():
     logger.info("=== Expense Tracker starting ===")
     logger.info("Monthly budget: ₹%s", f"{config.MONTHLY_BUDGET:,}")
     logger.info("Poll interval: %ds", config.POLL_INTERVAL_SECONDS)
+
+    # Write Google credentials from env vars (cloud deployment)
+    _bootstrap_google_credentials()
 
     # Initialise SQLite
     state_manager.init_db()
